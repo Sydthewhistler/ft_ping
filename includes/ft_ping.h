@@ -12,7 +12,10 @@
 # include <arpa/inet.h>
 # include <sys/time.h>
 # include <stdint.h>
+# include <netinet/ip.h>
 # include <netinet/ip_icmp.h>
+# include <signal.h>
+# include <math.h>
 
 # define DEFAULT_TTL        64
 # define DEFAULT_INTERVAL   1
@@ -20,6 +23,9 @@
 # define DEFAULT_PKT_SIZE   56
 # define DEFAULT_RECV_TIMEOUT 1
 # define PACKET_SIZE        (sizeof(struct icmphdr) + DEFAULT_PKT_SIZE)
+# define RECV_BUF_SIZE      1024
+
+extern volatile sig_atomic_t	g_stop;
 
 typedef struct s_options
 {
@@ -42,6 +48,11 @@ typedef struct s_ping
 	uint16_t			pid;
 	uint16_t			seq;
 	long				sent;
+	long				received;
+	double				rtt_min;
+	double				rtt_max;
+	double				rtt_sum;
+	double				rtt_sum_sq;
 }	t_ping;
 
 void		usage(const char *prog_name);
@@ -50,5 +61,8 @@ void		resolve_target(t_ping *ping);
 void		create_socket(t_ping *ping);
 uint16_t	checksum(void *data, size_t len);
 int			send_ping(t_ping *ping);
+int			recv_reply(t_ping *ping);
+void		setup_signals(void);
+void		print_stats(t_ping *ping);
 
 #endif
