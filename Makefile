@@ -12,14 +12,17 @@ SRCS		= main.c \
 			  parsing.c \
 			  resolve.c \
 			  socket.c \
-			  packet.c
+			  packet.c \
+			  receive.c \
+			  signal.c \
+			  stats.c
 
 OBJS		= $(addprefix $(OBJ_DIR)/, $(SRCS:.c=.o))
 
 all: $(NAME)
 
 $(NAME): $(OBJS)
-	$(CC) $(CFLAGS) $(OBJS) -o $(NAME)
+	$(CC) $(CFLAGS) $(OBJS) -lm -o $(NAME)
 
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -I$(INC_DIR) -c $< -o $@
