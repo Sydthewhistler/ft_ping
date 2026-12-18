@@ -9,16 +9,16 @@ static void	socket_error(t_ping *ping, const char *msg)
 
 void	create_socket(t_ping *ping)
 {
-	struct timeval	tv;
+	struct timeval	tv; //Timeout stored for setsockopt
 
-	ping->sockfd = socket(AF_INET, SOCK_RAW, IPPROTO_ICMP);
+	ping->sockfd = socket(AF_INET, SOCK_RAW, IPPROTO_ICMP); //root needed
 	if (ping->sockfd < 0)
 	{
 		perror("ft_ping: socket");
 		exit(EXIT_FAILURE);
 	}
 	if (setsockopt(ping->sockfd, IPPROTO_IP, IP_TTL,
-			&ping->opts.ttl, sizeof(ping->opts.ttl)) < 0)
+			&ping->opts.ttl, sizeof(ping->opts.ttl)) < 0) //IPPROTO_IP : Option concern IP. IP_TTL : TTL field.
 		socket_error(ping, "ft_ping: setsockopt IP_TTL");
 	tv.tv_sec = DEFAULT_RECV_TIMEOUT;
 	if (ping->opts.timeout > 0)
